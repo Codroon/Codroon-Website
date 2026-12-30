@@ -110,6 +110,14 @@ console.log("\n── footer ──");
       cols,
       hrefs: [...footer.querySelectorAll("a")].map((a) => a.getAttribute("href")),
       text: footer.innerText,
+      // Contact block: the phone link and the postal address, as rendered
+      phone: (() => {
+        const a = footer.querySelector('a[href^="tel:"]');
+        if (!a) return null;
+        const r = a.getBoundingClientRect();
+        return { href: a.getAttribute("href"), text: a.innerText.trim(), lines: Math.round(r.height / parseFloat(getComputedStyle(a).lineHeight)) };
+      })(),
+      address: [...footer.querySelectorAll("address > span")].map((s) => s.innerText.trim()),
       bigMark: big,
       markViewBoxes: marks.map((s) => s.getAttribute("viewBox")).filter(Boolean),
     };
@@ -123,6 +131,16 @@ console.log("\n── footer ──");
     f.markViewBoxes.filter((v) => v.startsWith("1522.98")).length >= 2,
     f.markViewBoxes.join(" | "));
   ok("and it is rendered large", f.bigMark > 600, `${f.bigMark}px`);
+
+  // The client's own phone number and address (2026-12-30).
+  ok("phone number shown", f.phone?.text === "+1 (682) 343-9878", String(f.phone?.text));
+  ok("phone link dials E.164", f.phone?.href === "tel:+16823439878", String(f.phone?.href));
+  ok("phone number stays on one line", f.phone?.lines === 1, String(f.phone?.lines));
+  ok("address is the Austin one, street then city",
+    JSON.stringify(f.address) === JSON.stringify(["5900 Balcones Drive, Ste 100", "Austin, TX"]),
+    f.address.join(" | "));
+  // one city per address: the street is in Austin, so no Dallas beside it
+  ok("no second city on the address", !/Dallas/.test(f.address.join(" ")));
 }
 
 console.log("\n── /careers is gone ──");

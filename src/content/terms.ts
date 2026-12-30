@@ -17,6 +17,8 @@
  * decisions; the governing-law clause below is the blocking one.
  */
 
+import { US_ADDRESS_LINES } from "@/config/site";
+
 export const TERMS_META = {
   title: "Terms of Service | Codroon",
   description:
@@ -27,7 +29,20 @@ export const TERMS_META = {
  * ⚠️ Update this whenever the terms change. §20 promises exactly that,
  * and promises material changes are flagged at the top for thirty days.
  */
-export const TERMS_LAST_UPDATED = "4 August 2026";
+export const TERMS_LAST_UPDATED = "30 December 2026";
+
+/**
+ * The note §20 promises: "material changes are noted at the top of this
+ * page for at least thirty days". Naming a second company that may be
+ * the one contracting with you is material, so this went up with the
+ * 2026-12-30 change. Set it to null to take it down, any time from
+ * 2027-01-29.
+ *
+ * NOT deck copy. It is one factual sentence written for this change,
+ * and the client was told so when it went in.
+ */
+export const TERMS_CHANGE_NOTE: string | null =
+  'What changed on 30 December 2026: these terms now name Crossloop LLC, our partner company in the United States, and give its address. See "Who these terms are with" below.';
 
 export const TERMS_HEADER = {
   eyebrow: "LEGAL",
@@ -88,12 +103,11 @@ export const TERMS_COMMITMENTS = {
  * rather than courts, enforceable both ways under the New York
  * Convention. Send the clause and it renders with no other change.
  *
- * ⚠️ That steer assumed a US partner entity, which came out on
- * 2026-08-09 while the partnership is pending. With only the Pakistani
- * company contracting, Texas law is no longer the obvious answer —
- * worth re-checking with whoever reviews these before the clause is
- * written, rather than inheriting a choice made for a structure that
- * is not currently in place.
+ * That steer assumed a US partner entity. It came out on 2026-08-09
+ * while the partnership was pending and went back in on 2026-12-30 as
+ * Crossloop LLC, so the steer stands again. It is still only a steer:
+ * the clause itself has to come from the client, and whoever reviews
+ * these terms should see it before it is published.
  */
 export type TermsSection = { id: string; h2: string; body: string[] };
 
@@ -102,15 +116,17 @@ export const TERMS_SECTIONS: TermsSection[] = [
     id: "who-these-terms-are-with",
     h2: "Who these terms are with",
     body: [
-      // The US partner entity came out 2026-08-09: that partnership is
-      // pending and must not be stated as fact. Its removal also took
-      // the two-entity scaffolding with it — "we means both entities"
-      // and "which entity contracts with you" describe a structure that
-      // is not currently in place, and a terms page that names a
-      // counterparty arrangement that does not exist yet is worse than
-      // one that stays quiet about it. Restore both lines alongside the
-      // partner if and when it is signed.
-      'Codroon (Pvt) Ltd is a private limited company registered in Islamabad, Pakistan. In these terms, "we" and "Codroon" mean that company.',
+      // The US partner entity is back (client, 2026-12-30): the
+      // partnership is in place and the registered name is "Crossloop
+      // LLC", one word, confirmed by the client. The deck called it
+      // "North Loop LLC", and it was off the site from 2026-08-09 while
+      // the partnership was pending.
+      //
+      // Both sentences are the deck's own wording with only the name
+      // changed, including "registered in Texas", which is carried over
+      // from the deck and was not re-confirmed. Do not rephrase them.
+      'Codroon (Pvt) Ltd is a private limited company registered in Islamabad, Pakistan, operating in partnership with Crossloop LLC, registered in Texas, United States. In these terms, "we" and "Codroon" mean both entities as applicable to your engagement.',
+      "Which entity contracts with you depends on the engagement, and will be named in your project agreement.",
       "These terms apply to anyone using codroon.com and to anyone engaging us for work, unless a signed agreement says otherwise.",
     ],
   },
@@ -284,16 +300,20 @@ export const TERMS_GOVERNING_LAW: { id: string; h2: string; body: string[] | nul
 /**
  * §21. The contact block.
  *
- * The second entity and its "[Texas address]" TODO came out 2026-08-09
- * with the pending partnership. The block renders through entities.map,
- * so one entry is fine — nothing to change on the page. Add the entry
- * back if the partnership is signed.
+ * The second entity is back as of 2026-12-30, with the address the
+ * deck's "[Texas address]" placeholder was waiting for. The lines come
+ * from config/site.ts so this block, the privacy page and the footer
+ * cannot show three different addresses. It is an Austin address: see
+ * the note on US_ADDRESS there.
  */
 export const TERMS_CONTACT = {
   id: "contact",
   h2: "Contact",
   body: ["Questions about these terms: legal@codroon.com"],
-  entities: [{ name: "Codroon (Pvt) Ltd", lines: ["Islamabad, Pakistan"] }],
+  entities: [
+    { name: "Codroon (Pvt) Ltd", lines: ["Islamabad, Pakistan"] },
+    { name: "In partnership with Crossloop LLC", lines: US_ADDRESS_LINES },
+  ],
 };
 
 /** The address §21 points at. */

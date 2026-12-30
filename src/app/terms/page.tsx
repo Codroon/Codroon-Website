@@ -11,6 +11,7 @@ import {
   pageOpenGraph,
 } from "@/lib/seo";
 import {
+  TERMS_CHANGE_NOTE,
   TERMS_COMMITMENTS,
   TERMS_CONTACT,
   TERMS_EMAIL,
@@ -137,6 +138,15 @@ export default function TermsPage() {
                 Last updated: {TERMS_LAST_UPDATED}
               </p>
 
+              {/* The note the "Changes to these terms" section promises
+                  for a material change. Renders only while one is set
+                  in src/content/terms.ts. */}
+              {TERMS_CHANGE_NOTE && (
+                <p className="text-small mt-5 max-w-[68ch] border-l-2 border-accent-dim pl-4 text-muted-foreground">
+                  {TERMS_CHANGE_NOTE}
+                </p>
+              )}
+
               <div className="mt-8 max-w-[68ch]">
                 {TERMS_HEADER.intro.map((p, i) => (
                   <p key={i} className="text-body-lg mt-5 text-muted-foreground first:mt-0">
@@ -175,10 +185,9 @@ export default function TermsPage() {
                   {TERMS_CONTACT.entities.map((e, i) => (
                     <span key={e.name} className={i > 0 ? "mt-6 block" : "block"}>
                       <span className="block text-foreground">{e.name}</span>
-                      {/* Any address lines render the moment they are set
-                          in src/content/terms.ts. The Texas one that used
-                          to be pending here left with the partner entity
-                          on 2026-08-09. */}
+                      {/* One line per entry. The US entity's lines come
+                          from config/site.ts, shared with the privacy
+                          page and the footer. */}
                       {e.lines.map((l) => (
                         <span key={l} className="block">
                           {l}

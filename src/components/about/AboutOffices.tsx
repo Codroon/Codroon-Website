@@ -19,9 +19,10 @@ import { ABOUT_OFFICES } from "@/content/about";
  * intro and the cards. It is the only centred section on the page, which
  * is the point: it reads as an address block rather than more argument.
  *
- * ⚠️ TODO (client): both street addresses. They render the moment the
- * values land in src/content/about.ts, and they also feed the
- * LocalBusiness schema.
+ * A street line renders the moment one is set in src/content/about.ts.
+ * The USA card has none on purpose: read the note on ABOUT_OFFICES
+ * there before adding one. The schema's addresses come from
+ * config/site.ts, not from these cards.
  */
 
 /** Reunion Tower: shaft, observation sphere, horizon. */

@@ -1,9 +1,37 @@
-import { SITE } from "@/config/site";
+import { SITE, phoneE164 } from "@/config/site";
 import { SERVICES, serviceHref, type Service } from "@/config/services";
 
 /** Absolute URL on the canonical origin (consistent non-www). */
 export const absoluteUrl = (path = "/") =>
   new URL(path, SITE.url).toString();
+
+/**
+ * One PostalAddress builder for every node below, so the name, address
+ * and phone cannot drift apart between Organization, LocalBusiness and
+ * the per-office Places. Street, region and ZIP are emitted only while
+ * they are set in config/site.ts. They are NEVER faked: a wrong NAP is
+ * worse for local ranking than an absent one.
+ */
+function postalAddress(a: {
+  street: string | null;
+  locality: string;
+  region: string | null;
+  postalCode: string | null;
+  country: string;
+}) {
+  return {
+    "@type": "PostalAddress",
+    ...(a.street ? { streetAddress: a.street } : null),
+    addressLocality: a.locality,
+    ...(a.region ? { addressRegion: a.region } : null),
+    ...(a.postalCode ? { postalCode: a.postalCode } : null),
+    addressCountry: a.country,
+  };
+}
+
+/** E.164, which is the form schema.org asks for and matches the tel: link. */
+const telephone = () =>
+  SITE.phone ? { telephone: phoneE164(SITE.phone) } : null;
 
 /* ------------------------------------------------------------------
    JSON-LD builders. Render with:
@@ -19,17 +47,8 @@ export function organizationJsonLd() {
     url: SITE.url,
     email: SITE.email,
     logo: absoluteUrl("/codroon-logo.png"),
-    // telephone and streetAddress appear the moment the real values land
-    // in config/site.ts. They are NEVER faked: a wrong NAP is worse for
-    // local ranking than an absent one.
-    ...(SITE.phone ? { telephone: SITE.phone } : null),
-    address: {
-      "@type": "PostalAddress",
-      ...(SITE.address.street ? { streetAddress: SITE.address.street } : null),
-      addressLocality: SITE.address.locality,
-      addressRegion: SITE.address.region,
-      addressCountry: SITE.address.country,
-    },
+    ...telephone(),
+    address: postalAddress(SITE.address),
   };
 }
 
@@ -52,31 +71,22 @@ export function localBusinessJsonLd() {
     name: SITE.name,
     url: SITE.url,
     email: SITE.email,
-    // ⚠️ TODO: a verified Google Business Profile, a US phone number,
-    // consistent NAP across directories, and reviews are what actually
-    // drive local ranking. None exist yet, and no amount of on-page
-    // repetition substitutes for them.
-    ...(SITE.phone ? { telephone: SITE.phone } : null),
+    // The US phone number and street address landed 2026-12-30, and the
+    // address is in Austin while the titles say Dallas (see US_ADDRESS
+    // in config/site.ts). This node states the address that exists.
+    //
+    // ⚠️ TODO: a verified Google Business Profile, the same NAP across
+    // directories, and reviews are what actually drive local ranking.
+    // None exist yet, and no amount of on-page repetition substitutes
+    // for them.
+    ...telephone(),
     // primary address = the head office
-    address: {
-      "@type": "PostalAddress",
-      ...(SITE.address.street ? { streetAddress: SITE.address.street } : null),
-      addressLocality: SITE.address.locality,
-      addressRegion: SITE.address.region,
-      addressCountry: SITE.address.country,
-    },
-    // every office, so the second location is discoverable too. Street
-    // lines appear the moment they exist in config/site.ts.
+    address: postalAddress(SITE.address),
+    // every office, so the second location is discoverable too
     location: SITE.offices.map((o) => ({
       "@type": "Place",
       name: o.headOffice ? `${SITE.name} (head office)` : SITE.name,
-      address: {
-        "@type": "PostalAddress",
-        ...(o.street ? { streetAddress: o.street } : null),
-        addressLocality: o.locality,
-        ...(o.region ? { addressRegion: o.region } : null),
-        addressCountry: o.country,
-      },
+      address: postalAddress(o),
     })),
     areaServed: "US",
     makesOffer: SERVICES.map((s) => ({

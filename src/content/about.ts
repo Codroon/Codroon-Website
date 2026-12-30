@@ -236,9 +236,15 @@ export const ABOUT_CONNECT = {
  * Dallas" copy, unchanged — it now leads into the cards rather than
  * standing alone.
  *
- * ⚠️ TODO (client): BOTH street addresses. They are deliberately null,
- * not placeholder strings: a wrong NAP is worse for local ranking than
- * an absent one, and these also feed the LocalBusiness schema.
+ * The USA card stays "Dallas, TX" with NO street line, on purpose
+ * (client, 2026-12-30). The US street address that arrived is in
+ * Austin. It is shown in the footer, on both legal pages and in the
+ * schema, all from config/site.ts, and the client chose to keep this
+ * page's Dallas wording as it is. Do not paste the Austin address into
+ * a card headed by Reunion Tower under "Built in Dallas".
+ *
+ * ⚠️ TODO (client): the Islamabad street address, still null rather
+ * than a placeholder string.
  */
 export const ABOUT_OFFICES = {
   eyebrow: ABOUT_DALLAS.eyebrow,
@@ -249,7 +255,7 @@ export const ABOUT_OFFICES = {
       key: "usa" as const,
       country: "USA",
       note: "head office",
-      /** ⚠️ TODO: real street address */
+      /** null on purpose, see the note above */
       street: null as string | null,
       city: "Dallas, TX",
       landmark: "Reunion Tower",

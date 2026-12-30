@@ -21,6 +21,8 @@
  * true. See the note in config/analytics.ts for what is not covered.
  */
 
+import { US_ADDRESS_LINES } from "@/config/site";
+
 export const PRIVACY_META = {
   title: "Privacy Policy | Codroon",
   description:
@@ -33,7 +35,20 @@ export const PRIVACY_META = {
  *
  * ⚠️ Update this whenever the policy changes. §13 promises exactly that.
  */
-export const PRIVACY_LAST_UPDATED = "4 August 2026";
+export const PRIVACY_LAST_UPDATED = "30 December 2026";
+
+/**
+ * The note §13 promises: "Material changes will be noted at the top of
+ * the page for at least 30 days". Saying that people in a second
+ * country may handle your data is material, so this went up with the
+ * 2026-12-30 change. Set it to null to take it down, any time from
+ * 2027-01-29.
+ *
+ * NOT deck copy. It is one factual sentence written for this change,
+ * and the client was told so when it went in.
+ */
+export const PRIVACY_CHANGE_NOTE: string | null =
+  'What changed on 30 December 2026: this policy now names Crossloop LLC, our partner company in the United States, and says that your data may be handled by people there as well as in Pakistan. See "Who we are" below.';
 
 export const PRIVACY_HEADER = {
   eyebrow: "LEGAL",
@@ -163,20 +178,18 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     id: "who-we-are",
     h2: "Who we are",
     body: [
-      // The US partner entity came out 2026-08-09 (partnership pending).
-      // The transfer paragraph had to be rewritten rather than just
-      // trimmed: it opened "This means", leaning on the sentence that
-      // was removed, and it claimed data is handled by people in the
-      // United States. With no US entity that claim is not true, and
-      // overstating who touches personal data is exactly the kind of
-      // error a privacy policy must not make.
+      // The US partner entity is back (client, 2026-12-30) as "Crossloop
+      // LLC", one word, confirmed by the client. Both paragraphs are the
+      // deck's own wording again with only the name changed.
       //
-      // What stays true is the storage half: Vercel, Supabase, Resend
-      // and Calendly are all listed as United States in the processor
-      // table above, so the cross-border transfer and the consent
-      // language it carries are still required.
-      "Codroon (Pvt) Ltd is a private limited company registered in Islamabad, Pakistan.",
-      "Your data is handled by people in Pakistan, and stored on servers in the United States and elsewhere depending on the provider. Wherever you are contacting us from, you are consenting to that transfer by using the site.",
+      // They were rewritten on 2026-08-09, while the partnership was
+      // pending, because "handled by people in the United States" was
+      // not true without a US entity. It is the more cautious statement
+      // now that there is one: a policy should name every country
+      // where someone may see the data, and understating that is the
+      // error to avoid.
+      "Codroon (Pvt) Ltd is a private limited company registered in Islamabad, Pakistan. We operate in partnership with Crossloop LLC, registered in Texas, United States.",
+      "This means your data may be handled by people in Pakistan and in the United States, and stored on servers in the United States and elsewhere depending on the provider. If you are contacting us from outside either country, you are consenting to that transfer by using the site.",
       "For any question about your data, email privacy@codroon.com.",
     ],
   },
@@ -258,16 +271,20 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
 /**
  * §14. The address block.
  *
- * The second entity and its "[Texas address]" TODO came out 2026-08-09
- * with the pending partnership. The block renders through entities.map,
- * so one entry is fine — nothing to change on the page. Add the entry
- * back if the partnership is signed.
+ * The second entity is back as of 2026-12-30, with the address the
+ * deck's "[Texas address]" placeholder was waiting for. The lines come
+ * from config/site.ts so this block, the terms page and the footer
+ * cannot show three different addresses. It is an Austin address: see
+ * the note on US_ADDRESS there.
  */
 export const PRIVACY_CONTACT = {
   id: "contact",
   h2: "Contact",
   body: ["For anything in this policy, email privacy@codroon.com."],
-  entities: [{ name: "Codroon (Pvt) Ltd", lines: ["Islamabad, Pakistan"] }],
+  entities: [
+    { name: "Codroon (Pvt) Ltd", lines: ["Islamabad, Pakistan"] },
+    { name: "In partnership with Crossloop LLC", lines: US_ADDRESS_LINES },
+  ],
 };
 
 /** The email referenced five times in the policy. */

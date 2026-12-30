@@ -234,6 +234,10 @@ console.log("\n── §9 offices ──");
   ok("heading and all prose centred", o.centred.every((a) => a === "center"), [...new Set(o.centred)].join(" "));
   ok("Where we are is the ONLY centred section", JSON.stringify(o.onlyCentred) === JSON.stringify(["offices-h"]), o.onlyCentred.join(" "));
   ok("no fabricated street address", !/\d{2,}\s+\w+\s+(St|Ave|Rd|Blvd|Road|Street)/i.test(o.text.join(" ")), o.text.join(" | "));
+  // The real US address is in Austin and lives in the footer, the legal
+  // pages and the schema. The client kept this page's Dallas wording
+  // (2026-12-30), so it must not turn up on the Dallas card.
+  ok("the Austin address is not on the Dallas card", !/Balcones|Austin/.test(o.text.join(" ")), o.text.join(" | "));
 }
 
 console.log("\n── schema ──");
@@ -241,11 +245,22 @@ console.log("\n── schema ──");
   const biz = await p.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)).find((x) => x["@type"] === "ProfessionalService"));
   ok("LocalBusiness subtype present", !!biz);
-  ok("head office address is Dallas", biz.address.addressLocality === "Dallas" && biz.address.addressRegion === "TX");
+  // The address and phone are the client's own (2026-12-30). The street
+  // is in Austin, so the schema says Austin even though the titles say
+  // Dallas: it states the address that exists.
+  const US = { street: "5900 Balcones Drive, Ste 100", city: "Austin", region: "TX", country: "US" };
+  const isUs = (a) => a.streetAddress === US.street && a.addressLocality === US.city &&
+    a.addressRegion === US.region && a.addressCountry === US.country;
+  ok("head office address is the real one", isUs(biz.address), JSON.stringify(biz.address));
   ok("both offices in schema", biz.location?.length === 2, JSON.stringify(biz.location?.map((l) => l.address.addressLocality)));
+  ok("head office Place carries the same address", isUs(biz.location?.[0]?.address ?? {}), JSON.stringify(biz.location?.[0]?.address));
   ok("Islamabad present", biz.location?.some((l) => l.address.addressLocality === "Islamabad"));
-  ok("no fabricated phone", !("telephone" in biz));
-  ok("no fabricated street lines", !biz.location?.some((l) => "streetAddress" in l.address));
+  ok("no street invented for Islamabad", !("streetAddress" in (biz.location?.[1]?.address ?? {})));
+  ok("no ZIP while the client has it left off", !("postalCode" in biz.address));
+  ok("phone is the real number, in E.164", biz.telephone === "+16823439878", String(biz.telephone));
+  const org = await p.evaluate(() =>
+    [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)).find((x) => x["@type"] === "Organization"));
+  ok("Organization carries the same phone and address", org.telephone === biz.telephone && isUs(org.address), JSON.stringify(org.address));
   const m = await p.evaluate(() => ({ t: document.title, c: document.querySelector('link[rel="canonical"]')?.href }));
   ok("canonical set", m.c === "https://codroon.com/about");
   ok("no em dash in title", !m.t.includes("—"), m.t);

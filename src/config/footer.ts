@@ -1,6 +1,6 @@
 import { SERVICES, serviceHref } from "./services";
 import { navItems, isDropdown } from "./nav";
-import { SITE } from "./site";
+import { SITE, US_ADDRESS_LINES, phoneE164 } from "./site";
 
 /**
  * Footer config — columns: Services (all 6, canonical names) /
@@ -80,14 +80,18 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 ];
 
 /**
- * Contact — single source of truth is config/site.ts.
- * phone renders ONLY when non-null (TODO: real US phone number).
- * street renders ONLY when non-null (TODO: real Dallas street address).
+ * Contact — single source of truth is config/site.ts. The phone row and
+ * the street line each render only while their value is set there.
+ *
+ * The address is the Austin one, not "Dallas, TX": see the note on
+ * US_ADDRESS in config/site.ts before changing what this shows.
  */
 export const CONTACT = {
   email: SITE.email,
   phone: SITE.phone,
-  location: `${SITE.address.locality}, ${SITE.address.region}`,
+  phoneHref: SITE.phone ? `tel:${phoneE164(SITE.phone)}` : null,
+  /** one entry per rendered line */
+  addressLines: US_ADDRESS_LINES,
 };
 
 // TODO: real social profile URLs (currently placeholders — hidden when "#").
