@@ -182,22 +182,31 @@ const Footer = () => {
                   {CONTACT.email}
                 </a>
               </li>
-              {/* TODO: real US phone number — rendered only when set. */}
-              {CONTACT.phone && (
+              {CONTACT.phone && CONTACT.phoneHref && (
                 <li className="flex items-center gap-2.5">
                   <Phone size={16} className="shrink-0 text-accent-dim" aria-hidden />
+                  {/* nowrap: a number broken across two lines stops
+                      reading as a number */}
                   <a
-                    href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}
-                    className="transition-colors hover:text-foreground"
+                    href={CONTACT.phoneHref}
+                    className="whitespace-nowrap transition-colors hover:text-foreground"
                   >
                     {CONTACT.phone}
                   </a>
                 </li>
               )}
-              {/* TODO: full Dallas street address once confirmed. */}
-              <li className="flex items-center gap-2.5">
-                <MapPin size={16} className="shrink-0 text-accent-dim" aria-hidden />
-                <span>{CONTACT.location}</span>
+              {/* The address runs to two or three lines in this column,
+                  so the row is top-aligned and the pin is nudged down to
+                  sit on the first line instead of floating mid-block. */}
+              <li className="flex items-start gap-2.5">
+                <MapPin size={16} className="mt-[0.22em] shrink-0 text-accent-dim" aria-hidden />
+                <address className="not-italic">
+                  {CONTACT.addressLines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </address>
               </li>
             </ul>
           </motion.div>
