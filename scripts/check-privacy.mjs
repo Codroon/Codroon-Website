@@ -81,6 +81,39 @@ console.log("\n── structure ──");
   ok("last-updated is present and near the top", dateEl && dateEl.top < 500, `${dateEl?.text} @${dateEl?.top}px`);
   ok("last-updated is in the display face", /bricolage/i.test(dateEl?.font ?? ""), dateEl?.font);
   ok("last-updated is prominent, not small", (dateEl?.size ?? 0) >= 22, `${dateEl?.size}px`);
+  ok("last-updated is the date of the last change", dateEl?.text === "Last updated: 30 December 2026", dateEl?.text);
+}
+
+/* ---------- the US entity (restored 2026-12-30) ---------- */
+console.log("\n── the US entity ──");
+{
+  const e = await p.evaluate(() => {
+    const dateEl = [...document.querySelectorAll("main p")].find((x) => x.innerText.startsWith("Last updated:"));
+    const note = dateEl?.nextElementSibling;
+    return {
+      who: document.querySelector("#who-we-are")?.innerText ?? "",
+      entities: [...document.querySelectorAll("#contact address > span")].map((s) =>
+        [...s.querySelectorAll(":scope > span")].map((l) => l.innerText.trim())),
+      note: note?.tagName === "P" ? note.innerText.trim() : null,
+      noteTop: note ? Math.round(note.getBoundingClientRect().top + window.scrollY) : null,
+      all: document.body.innerText,
+    };
+  });
+  ok("section names the US partner",
+    e.who.includes("We operate in partnership with Crossloop LLC, registered in Texas, United States."));
+  // the disclosure that matters: people in BOTH countries may see the data
+  ok("and discloses handling in both countries",
+    e.who.includes("your data may be handled by people in Pakistan and in the United States"));
+  ok("contact block lists both, the US one with its address",
+    JSON.stringify(e.entities) === JSON.stringify([
+      ["Codroon (Pvt) Ltd", "Islamabad, Pakistan"],
+      ["In partnership with Crossloop LLC", "5900 Balcones Drive, Ste 100", "Austin, TX"],
+    ]), JSON.stringify(e.entities));
+  ok("no trace of the old or misheard names", !/North ?Loop|Cross Loop/i.test(e.all));
+  // the thirty-day note the policy itself promises for a material change
+  ok("material-change note sits under the date",
+    !!e.note && e.note.startsWith("What changed on 30 December 2026:") && e.noteTop < 600,
+    `${e.note?.slice(0, 40)} @${e.noteTop}px`);
 }
 
 /* ---------- the two tables ---------- */

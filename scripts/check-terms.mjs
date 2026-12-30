@@ -77,6 +77,39 @@ console.log("\n── structure ──");
   ok("last-updated near the top", date.top < 500, `${date.text} @${date.top}px`);
   ok("last-updated in the display face", /bricolage/i.test(date.font), date.font);
   ok("last-updated is prominent", date.size >= 22, `${date.size}px`);
+  ok("last-updated is the date of the last change", date.text === "Last updated: 30 December 2026", date.text);
+}
+
+console.log("\n── the US entity (restored 2026-12-30) ──");
+{
+  const e = await p.evaluate(() => {
+    const dateEl = [...document.querySelectorAll("main p")].find((x) => x.innerText.startsWith("Last updated:"));
+    const note = dateEl?.nextElementSibling;
+    return {
+      who: document.querySelector("#who-these-terms-are-with")?.innerText ?? "",
+      entities: [...document.querySelectorAll("#contact address > span")].map((s) =>
+        [...s.querySelectorAll(":scope > span")].map((l) => l.innerText.trim())),
+      note: note?.tagName === "P" ? note.innerText.trim() : null,
+      noteTop: note ? Math.round(note.getBoundingClientRect().top + window.scrollY) : null,
+      all: document.body.innerText,
+    };
+  });
+  ok("section 1 names both companies",
+    e.who.includes("operating in partnership with Crossloop LLC, registered in Texas, United States") &&
+    e.who.includes("mean both entities as applicable to your engagement"));
+  ok("and says the agreement names the contracting one",
+    e.who.includes("Which entity contracts with you depends on the engagement"));
+  ok("contact block lists both, the US one with its address",
+    JSON.stringify(e.entities) === JSON.stringify([
+      ["Codroon (Pvt) Ltd", "Islamabad, Pakistan"],
+      ["In partnership with Crossloop LLC", "5900 Balcones Drive, Ste 100", "Austin, TX"],
+    ]), JSON.stringify(e.entities));
+  // the old name must not survive anywhere, and the new one is one word
+  ok("no trace of the old or misheard names", !/North ?Loop|Cross Loop/i.test(e.all));
+  // the thirty-day note the page itself promises for a material change
+  ok("material-change note sits under the date",
+    !!e.note && e.note.startsWith("What changed on 30 December 2026:") && e.noteTop < 600,
+    `${e.note?.slice(0, 40)} @${e.noteTop}px`);
 }
 
 console.log("\n── §2 the two-way table ──");
